@@ -1,0 +1,6 @@
+@c__notesApp_HostAddress = http://localhost:5030
+
+GET {{c__notesApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
