@@ -1,6 +1,7 @@
-using System.Collections.Concurrent;
+using c__notesApp.Data;
 using c__notesApp.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace c__notesApp.Controllers;
 
@@ -8,47 +9,70 @@ namespace c__notesApp.Controllers;
 [Route("api/[controller]")]
 public class NotesController : ControllerBase
 {
-    // Armazenamento temporário: as notas somem quando a API é reiniciada.
-    private static readonly ConcurrentDictionary<Guid, Note> Notes = new();
+    private readonly NotesDbContext _context;
+
+    public NotesController(NotesDbContext context)
+    {
+        _context = context;
+    }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Note>> GetAll()
+    public async Task<ActionResult<IEnumerable<Note>>> GetAll()
     {
-        return Ok(Notes.Values);
+        var notes = await _context.Notes.AsNoTracking().ToListAsync();
+        return Ok(notes);
     }
 
     [HttpGet("{id:guid}")]
-    public ActionResult<Note> GetById(Guid id)
+    public async Task<ActionResult<Note>> GetById(Guid id)
     {
-        return Notes.TryGetValue(id, out var note) ? Ok(note) : NotFound();
+        var note = await _context.Notes.FindAsync(id);
+        return note is null ? NotFound() : Ok(note);
     }
 
     [HttpPost]
-    public ActionResult<Note> Create(NoteInput input)
+    public async Task<ActionResult<Note>> Create(NoteInput input)
     {
-        var note = new Note(Guid.NewGuid(), input.Title, input.Description);
-        Notes[note.Id] = note;
+        var note = new Note
+        {
+            Id = Guid.NewGuid(),
+            Title = input.Title,
+            Description = input.Description
+        };
+
+        _context.Notes.Add(note);
+        await _context.SaveChangesAsync();
 
         return CreatedAtAction(nameof(GetById), new { id = note.Id }, note);
     }
 
     [HttpPut("{id:guid}")]
-    public ActionResult<Note> Update(Guid id, NoteInput input)
+    public async Task<ActionResult<Note>> Update(Guid id, NoteInput input)
     {
-        if (!Notes.ContainsKey(id))
+        var note = await _context.Notes.FindAsync(id);
+        if (note is null)
         {
             return NotFound();
         }
 
-        var updatedNote = new Note(id, input.Title, input.Description);
-        Notes[id] = updatedNote;
+        note.Title = input.Title;
+        note.Description = input.Description;
 
-        return Ok(updatedNote);
+        await _context.SaveChangesAsync();
+        return Ok(note);
     }
 
     [HttpDelete("{id:guid}")]
-    public IActionResult Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id)
     {
-        return Notes.TryRemove(id, out _) ? NoContent() : NotFound();
+        var note = await _context.Notes.FindAsync(id);
+        if (note is null)
+        {
+            return NotFound();
+        }
+
+        _context.Notes.Remove(note);
+        await _context.SaveChangesAsync();
+        return NoContent();
     }
 }

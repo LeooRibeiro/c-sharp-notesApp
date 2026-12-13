@@ -35,4 +35,4 @@ Exemplo de corpo para criar ou atualizar uma nota:
 }
 ```
 
-Por enquanto, as notas ficam apenas na memória do servidor e são apagadas quando a API é reiniciada. Em uma próxima etapa, vamos usar SQLite para persistir os dados.
+As notas são salvas no arquivo local `notes.db`, criado automaticamente na primeira execução. Esse arquivo é ignorado pelo Git para que o banco local não seja enviado ao repositório.

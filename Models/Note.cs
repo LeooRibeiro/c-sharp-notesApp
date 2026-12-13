@@ -2,7 +2,14 @@ using System.ComponentModel.DataAnnotations;
 
 namespace c__notesApp.Models;
 
-public sealed record Note(Guid Id, string Title, string Description);
+public sealed class Note
+{
+    public Guid Id { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    public string Description { get; set; } = string.Empty;
+}
 
 public sealed class NoteInput
 {
