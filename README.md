@@ -36,3 +36,5 @@ Exemplo de corpo para criar ou atualizar uma nota:
 ```
 
 As notas são salvas no arquivo local `notes.db`, criado automaticamente na primeira execução. Esse arquivo é ignorado pelo Git para que o banco local não seja enviado ao repositório.
+
+Durante o desenvolvimento, a API aceita chamadas do Angular em `http://localhost:4200`. Essa origem fica configurada em `Cors:AllowedOrigins` no `appsettings.json`. Se o Angular usar outra porta ou endereço, atualize essa lista.
