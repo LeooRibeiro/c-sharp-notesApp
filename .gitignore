@@ -6,6 +6,7 @@
 # Local SDK state
 .dotnet/
 .templateengine/
+.nuget/
 
 # dotenv files
 .env
